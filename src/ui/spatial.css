@@ -1,7 +1,10 @@
 .spatial-entry { white-space: nowrap }
 .spatial-entry:disabled { opacity: .48 }
+/* Hide the covered controls from focus and Exocor without resizing the canvas. */
+.app:has(> .studio[open]) > :is(header, .workspace, .dock) { visibility: hidden }
 dialog.studio {
   position: fixed;
+  z-index: 7;
   inset: 0;
   margin: 0;
   width: 100vw;
@@ -178,4 +181,7 @@ dialog.studio {
   .studio-photo canvas { max-height: 33dvh; max-width: min(28vw,220px) }
   .studio-bottom { bottom: 10px }
   .studio-instructions { display: none }
+}
+@media (max-width: 550px) {
+  .studio-bottom { bottom: max(84px, env(safe-area-inset-bottom)) }
 }

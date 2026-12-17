@@ -126,7 +126,8 @@ export function SpatialEditor({ doc, source, close, apply, confirmRender }: Prop
   }
   useLayoutEffect(() => {
     const el = dialog.current!
-    el.showModal()
+    // Keep Exocor interactive. A modal dialog makes the SDK's sibling host inert.
+    el.show()
     return () => el.close()
   }, [])
   useEffect(() => {
@@ -155,7 +156,7 @@ export function SpatialEditor({ doc, source, close, apply, confirmRender }: Prop
       view.current = mountScene(renderer, data, preview.current!, select, (i,p,free) => place(i,p,free,data), setAngle)
       setHistory({ past: [], present: { positions: data.objects.map((s) => s.origin), framing: null }, future: [] })
       setModel(data)
-      canvas.current?.focus({ preventScroll: true })
+      if (dialog.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
     }
     void open().catch((e) => {
       if (!job.signal.aborted) setError(message(e))
@@ -194,6 +195,13 @@ export function SpatialEditor({ doc, source, close, apply, confirmRender }: Prop
     )
   }
   function key(e: KeyboardEvent) {
+    if (e.key === 'Escape' && !e.nativeEvent.isComposing && !rendering && !confirmExit) {
+      e.preventDefault()
+      if (composing) endFrame(false)
+      else if (inspect) setInspect(false)
+      else requestClose()
+      return
+    }
     if (rendering || inspect || confirmExit || e.nativeEvent.isComposing || e.target instanceof HTMLSelectElement)
       return
     if (composing) {
@@ -251,7 +259,7 @@ export function SpatialEditor({ doc, source, close, apply, confirmRender }: Prop
       setError(message(e))
     }
     setRendering(false)
-    dialog.current?.showModal()
+    dialog.current?.show()
     canvas.current?.focus({ preventScroll: true })
   }
   return (
@@ -260,12 +268,6 @@ export function SpatialEditor({ doc, source, close, apply, confirmRender }: Prop
       className="studio"
       aria-label="Spatial edit"
       onKeyDown={key}
-      onCancel={(e) => {
-        e.preventDefault()
-        if (composing) endFrame(false)
-        else if (inspect) setInspect(false)
-        else requestClose()
-      }}
     >
       <canvas
         className="studio-view"
