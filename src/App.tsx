@@ -85,7 +85,8 @@ function Hint({ info, editor }: { info: ViewInfo; editor: ReturnType<typeof bind
           aria-label={info.expanded ? 'Collapse layers' : 'Expand layers'}
           title="Click to toggle or drag left or right to adjust separation"
           onPointerDown={(e) => {
-            if (!e.isPrimary) return
+            // Exocor pinches use the click path. Only native pointers can capture a drag.
+            if (!e.isPrimary || !e.isTrusted) return
             // Keep touch capture on the button so a tap produces a native click.
             if (e.pointerType === 'touch') {
               e.currentTarget.setPointerCapture(e.pointerId)
@@ -406,7 +407,7 @@ export default function App() {
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (settings || charge) return
+      if (settings || charge || (e.target instanceof Element && e.target.matches('[data-exocor-ui]'))) return
       if (stage || original) {
         if (e.key === 'Escape') {
           if (original) setOriginal(false)

@@ -12,3 +12,5 @@ offline/
 *.sqlite-wal
 *.sqlite-shm
 *.log
+
+!.env.example

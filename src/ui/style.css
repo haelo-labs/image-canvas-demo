@@ -828,3 +828,11 @@ dialog.discard { color-scheme: dark; color: #f7f7f9; text-align: left }
 .privacy .fit { margin-bottom:12px }
 .compatibility { padding:10vh 8vw; line-height:1.55; max-width:42rem; margin:auto }
 .compatibility a { color:#cec6ff }
+
+/* Keep the prompt clear of Exocor's fixed 48px launcher and its 24px inset. */
+@media (max-width: 760px) and (height > 550px) {
+  :root { --bottom: max(84px, env(safe-area-inset-bottom)) }
+}
+@media (max-width: 760px) and (max-height: 550px) {
+  .dock { left: calc(50% - 34px); width: calc(100vw - 106px) }
+}

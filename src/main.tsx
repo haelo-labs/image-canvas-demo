@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { SpatialProvider } from 'exocor'
 import App from './App.tsx'
 import '@fontsource-variable/inter'
 import './ui/style.css'
@@ -12,7 +13,16 @@ const supported = typeof createImageBitmap === 'function' && typeof HTMLDialogEl
 const small = matchMedia('(pointer:coarse) and (max-width: 319px)').matches
 startMetrics()
 createRoot(document.getElementById('root')!).render(
-  supported && !small ? <App /> :
+  supported && !small ? (
+    <SpatialProvider trustPolicy={{
+      neverScan: ['.ai-settings', '.key-button', '.discard', '.empty', '.prompt .menu', 'input[type="file"]'],
+      neverSend: ['.prompt', '.file-name'],
+      // This editor has no router. External help links are not app routes.
+      features: { routerHints: false, remoteResolver: import.meta.env.DEV },
+    }}>
+      <App />
+    </SpatialProvider>
+  ) :
     <main className="compatibility">
       <h1>Image Canvas</h1>
       <p>{small ? 'This screen is too narrow for the editor. Rotate your device and reload, or use a desktop browser.' :

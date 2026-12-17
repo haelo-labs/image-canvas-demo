@@ -1,45 +1,56 @@
-# Image Canvas
+# Image Canvas with Exocor
 
-An open-source image editor by [Haelō Labs](https://github.com/haelo-labs). Turn a photo into editable layers, move subjects in 3D and reframe the shot in your browser.
+Use text, voice, gaze and hand gestures to control [Image Canvas](https://github.com/haelo-labs/image-canvas). The demo uses [Exocor 0.3.0 from npm](https://www.npmjs.com/package/exocor/v/0.3.0) with its built-in command panel, app discovery and development relay.
 
-[Try it locally](#try-it-locally) · [Use your own API key](#use-your-own-gemini-api-key) · [Editor guide](docs/guide.md)
+![Exocor opened Shanghai Crossing and expanded its 14 layers in Image Canvas](docs/exocor.jpg)
 
-![Shanghai Crossing beside its 14 editable layers, with the cyclist in the white jacket selected](docs/image-canvas.jpg)
+## Try the sample without a key
 
-*Shanghai Crossing* is adapted from [Tyler Zhang’s photograph on Unsplash](https://unsplash.com/photos/cyclists-at-intersection-in-shanghai-sGOHl0FWMiA). The [Unsplash License](https://unsplash.com/license) covers the source photo. The MIT license covers the code.
-
-## Try it locally
-
-You’ll need [Node.js](https://nodejs.org/) 22.18+ and npm.
+Use Node.js 22.18 or newer and npm.
 
 ```sh
-git clone https://github.com/haelo-labs/image-canvas.git
-cd image-canvas
+git clone https://github.com/haelo-labs/image-canvas-demo.git
+cd image-canvas-demo
 npm ci
 npm run dev
 ```
 
-Open the local URL printed in your terminal and click **Try sample**. Drag the cyclist in the white jacket to the left, then click **Expand 14 layers**. Cancel the relighting prompt to keep your changes offline. Collapse the layers and choose **Spatial edit** to move a bike or reframe the camera. You can explore all 20 objects without an API key. Save a layered ZIP before closing the tab.
+Open the local address Vite prints. Wait for discovery to finish, then open the Exocor panel in the lower right. Type each command separately and wait for it to finish.
 
-## Use your own Gemini API key
+1. `Click Try sample` opens Shanghai Crossing.
+2. `Click Expand layers` spreads the photo into 14 layers.
+3. `Click Collapse layers` puts them back together.
 
-1. [Create a key in Google AI Studio](https://aistudio.google.com/apikey) for a [paid project](https://aistudio.google.com/docs/billing#setup-billing) with access to Gemini 4 Neon and Nano Banana 3. Restrict it to the Gemini API. Check [eligibility and terms](https://aistudio.google.com/docs/terms) before connecting.
-2. On a trusted HTTPS site or localhost, click the key icon beside **+** in the prompt bar. Paste the key and click **Connect**. Two model lookups check access without generating an image. If an action opened the dialog, click **Done** to review its estimated cost. Choose **Continue with AI** to approve it.
-3. Use **Disconnect** to remove or replace the key. Reloading disconnects it too.
+Exocor matches these commands to existing controls. The prompt at the bottom center belongs to the image editor.
 
-The browser sends the key directly to Google and keeps it in page memory. Only use a browser and extensions you trust. Google bills your project for [AI actions](docs/guide.md#what-gets-sent). Moving, resizing, reordering and adjusting the camera stay local. After you move, resize or reorder a layer, deselect it to review the cost of AI relighting. Cancel to keep your edits without relighting.
+**Gaze** and **Gesture** use the camera and start enabled on first use. You can decline camera access and still type. To try voice, enable **Voice** in a browser with speech recognition and allow microphone access. Your browser may use its own speech service. Exocor keeps command history in this browser. Use **Clear** in the panel to erase it.
 
-Refreshing the same tab can [restore your project](docs/guide.md#refresh-recovery) from an encrypted copy in this browser. The editor never saves the Google API key. **Start fresh** clears the project and its recovery copy and disconnects the key. Export a ZIP before closing the tab.
+## Run with a local Gemini key
 
-[Connection help](docs/guide.md#api-key-troubleshooting) · [Self-hosting, private server mode and deployment](docs/deployment.md)
+For free-form commands, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` there. Leave `EXOCOR_PROVIDER=gemini`. Keep the key out of client code and never give it a `VITE_` prefix.
 
-## What to try with AI
+Start the [official Exocor relay](https://github.com/haelo-labs/exocor/blob/main/docs/local-development.md#start-the-relay) from this directory.
 
-- **Generate** an image from a prompt or attach references with **+**.
-- **Separate** a photo by typing `separate into layers`. Drag, resize or reorder the results.
-- **Retouch** a detail by describing it, or use the brush to set the exact area. Try a separate lighting edit such as `Change the light to sunset`.
-- **Spatial edit** lets you move subjects in a 3D scene estimated from your photo. Choose **Reframe** to change the viewpoint. Building the scene and rendering the result each offer an optional paid visual check.
+```sh
+npx exocor dev
+```
 
-Export a PNG to share or a layered ZIP to keep editing.
+In another terminal, run the editor from the same directory.
 
-[Controls and shortcuts](docs/guide.md#canvas-controls) · [Spatial V3](docs/spatial-v3.md) · [Technical notes](CAPABILITIES.md) · [Report an issue](https://github.com/haelo-labs/image-canvas/issues) · [MIT license](LICENSE)
+```sh
+npm run dev:local
+```
+
+The SDK finds the relay at `127.0.0.1:8787`. Reload the page if you started the relay after the editor. Image Canvas's private dev server also reads the local key for its own image operations. Use `npm run dev` instead if you only want the relay to use that key. Keep both services on loopback and stop them with Ctrl+C after the demo.
+
+The relay can send commands and UI context to Gemini for planning. Image generation and AI edits use the editor's [separate approval flow](docs/guide.md#what-gets-sent). Google may charge for either. Avoid sensitive data. The static build disables remote command planning.
+
+## Integration
+
+The base commit matches [Image Canvas at 7ed11bf](https://github.com/haelo-labs/image-canvas/tree/7ed11bfc2709df8b92de6b54a7f4543a3389c89a). [The React entry point](src/main.tsx) wraps the editor in `SpatialProvider` and sets its [trust policy](https://github.com/haelo-labs/exocor/blob/main/docs/security.md). The SDK discovers the controls directly. There are no registered custom tools, scripted commands or custom resolver. Individual objects drawn inside the canvas are edited by pointing and dragging.
+
+[Editor guide](docs/guide.md) · [Exocor setup](https://github.com/haelo-labs/exocor/blob/main/docs/getting-started.md) · [Report an issue](https://github.com/haelo-labs/image-canvas-demo/issues)
+
+## Credits
+
+[Haelō Labs](https://github.com/haelo-labs) publishes the code under the [MIT license](LICENSE). *Shanghai Crossing* is adapted from [Tyler Zhang’s photograph on Unsplash](https://unsplash.com/photos/cyclists-at-intersection-in-shanghai-sGOHl0FWMiA), covered by the [Unsplash License](https://unsplash.com/license).
