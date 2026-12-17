@@ -1,0 +1,181 @@
+.spatial-entry { white-space: nowrap }
+.spatial-entry:disabled { opacity: .48 }
+dialog.studio {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  color: #24242c;
+  background: #e4e4e9;
+  font-size: 13px;
+  letter-spacing: -.025em;
+  overflow: hidden;
+  color-scheme: light;
+}
+.studio button:focus-visible, .studio-pick:focus-within { outline: 2px solid #8271dd; outline-offset: 3px }
+.studio-view { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab }
+.studio-top {
+  position: absolute; inset: max(20px,env(safe-area-inset-top)) var(--edge) auto;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  pointer-events: none;
+}
+.studio-top button, .studio-state button {
+  height: 39px; gap: 7px; padding: 0 16px; border-radius: 24px; font-weight: 520; white-space: nowrap;
+  box-shadow: 0 1px 5px #14162b10; pointer-events: auto;
+}
+.studio-back, .studio-state button { justify-self: start; background: #ffffffb8; backdrop-filter: blur(12px) }
+.studio-back:hover, .studio-state button:hover { background: white }
+.studio-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 570; letter-spacing: -.04em }
+.studio-title span { font-size: 13px; font-weight: 420; letter-spacing: -.02em; color: #595b67; margin-left: 3px }
+.studio-title span[title] { pointer-events: auto }
+.studio-done { justify-self: end; background: #24232d; color: white }
+.studio-done:disabled { background: #ffffff6b; color: #666570 }
+.studio-done:not(:disabled):hover { background: #48425b }
+.studio-state, .studio-bottom {
+  position: absolute; display: flex; align-items: center; flex-direction: column; text-align: center;
+  left: 50%; translate: -50% 0; gap: 12px;
+}
+.studio-state {
+  top: 50%; translate: -50% -50%; font-size: 18px; font-weight: 530; width: min(94vw,415px);
+}
+.studio-state small { font-size: 13px; color: #565662; font-weight: 410 }
+.studio-state button { margin-top: 12px; font-size: 13px }
+.studio-state[role=status] { top:auto; bottom:max(5vh,22px); translate:-50% 0; gap:6px; text-shadow:0 1px 5px #fff }
+.studio-state[role=status] button { margin-top:10px }
+.studio-back:disabled { opacity:.5 }
+.studio-bottom { bottom: max(23px,env(safe-area-inset-bottom)); width: min(96vw, 630px); pointer-events: none }
+.studio-tools, .studio-alert {
+  display: flex; align-items: center; gap: 4px; max-width: 100%; border-radius: 32px;
+  padding: 8px; background: #1d1d23f2; color: #f7f7ff; box-shadow: 0 8px 26px #22213222;
+  pointer-events: auto; backdrop-filter: blur(12px);
+}
+.studio-tools[role=status], .studio-alert { padding: 14px 20px; gap: 12px }
+.studio-tools button, .studio-pick {
+  color: #ededf6; border-radius: 22px; height: 37px; width: 37px; flex: none;
+}
+.studio-tools button:disabled { opacity: .36 }
+.studio-tools button:hover:not(:disabled), .studio-pick:hover { background: #ffffff14 }
+.studio-tools button[aria-pressed=true]:not(:disabled) { background: #d3cbff; color: #262237 }
+.studio-tools i { height: 19px; width: 1px; background: #ffffff33; margin: 0 4px }
+.studio-pick {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: auto; min-width: 0; max-width: 198px; flex-shrink: 1; padding: 0 12px; gap: 9px; white-space: nowrap;
+}
+.studio-pick span { overflow: hidden; text-overflow: ellipsis }
+.studio-pick select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font: inherit }
+.studio-instructions, .studio-instructions span { display: flex; align-items: center; gap: 6px }
+.studio-instructions { font-size: 12px; gap: 16px; color: #494953; text-shadow: 0 1px 5px #ffffffcc }
+.studio-inset:not([hidden]) {
+  position: absolute; top: 84px; right: var(--edge); padding: 4px; border-radius: 15px;
+  display: flex; flex-direction: column; gap: 4px; background: #fbfbfce8; box-shadow: 0 5px 25px #20203219;
+  font-size: 11px; font-weight: 510;
+}
+.studio-inset:has(.framing), .studio-inset:has(.inspecting) { padding: 0 }
+.studio-photo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px }
+.studio-photo canvas { max-width: min(30vw,320px); max-height: min(42dvh,384px); border-radius: 11px }
+.studio-expand {
+  position: absolute; inset: 0; align-items: flex-start; justify-content: flex-end;
+  padding: 6px; border-radius: 11px; cursor: zoom-in;
+}
+.studio-expand svg {
+  opacity: 0; transition: opacity .15s; padding: 6px; border-radius: 50%;
+  background: #fbfbfcf2; box-shadow: 0 1px 5px #14162b22;
+}
+@media (hover: hover) {
+  .studio-expand:hover svg { opacity: 1 }
+}
+.studio-expand:focus-visible svg { opacity: 1 }
+.studio-photo.inspecting button, .studio-reframe { gap: 5px; height: 27px; padding: 0 5px }
+.studio-photo.inspecting button::after { content: ''; position: absolute; inset: 0 }
+.studio-reframe { background: #2020300b; border-radius: 11px; height: 30px; font-size: 12px }
+.studio-reframe:hover:not(:disabled) { background: #20203016 }
+.studio-photo.inspecting, .studio-photo.framing {
+  position: fixed; inset: 0; background: #19191cf2; color: white; z-index: 3; gap: 15px;
+}
+.studio-photo.inspecting canvas { max-width: 90vw; width: auto; height: 78dvh; max-height: none; object-fit: contain; border-radius: 0 }
+.studio-photo.framing { z-index: 0; padding-bottom: 36px; background: #c8c8d0 }
+.studio-photo.framing canvas { max-height: none; max-width: none; border-radius: 2px; box-shadow: 0 5px 25px #20203226; cursor: grab; outline: none }
+.studio-photo.framing canvas:active { cursor: grabbing }
+.studio-framing { z-index: 1 }
+.studio-framing button.studio-back { width: auto; padding: 0 16px }
+.studio-tools button.studio-tool-label { width: auto; padding: 0 12px; font-size: 12px }
+.studio-history { display: contents }
+.studio-instructions .studio-touch { display: none }
+@media (max-width: 750px), (pointer: coarse) and (max-width: 960px) and (max-height: 540px) {
+  .spatial-entry span, .studio-back span, .studio-title span, .studio-done .lucide { display: none }
+  .studio-top {
+    inset: 0 0 auto;
+    padding: var(--bar-top) max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left));
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
+  .studio-top:not(.studio-framing) {
+    background: linear-gradient(#e4e4e9f2, #e4e4e9b3 59%, transparent);
+  }
+  .studio-top button, .studio-state button, .studio-reframe, .studio-photo.inspecting button {
+    height: 44px;
+    font-size: 14px;
+  }
+  .studio-top:not(.studio-framing) .studio-back {
+    width: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .studio-back svg, .studio-tools button svg { width: 21px; height: 21px }
+  .studio-title { white-space: nowrap; text-shadow: 0 1px 5px #fffd }
+  .studio-inset:not([hidden]) {
+    top: calc(var(--bar-top) + 44px + var(--bar-gap));
+    right: max(14px,env(safe-area-inset-right));
+  }
+  .studio-photo:not(.framing, .inspecting) { min-height: 44px }
+  .studio-photo canvas { max-width: min(50vw - 80px, 190px); max-height: min(27dvh, 250px) }
+  .studio-expand svg { opacity: 1; width: 23px; height: 23px; padding: 5px }
+  .studio-reframe { font-size: 13px }
+  .studio-reframe svg { width: 16px; height: 16px }
+  .studio-instructions { flex-direction: column; gap: 5px }
+  .studio-instructions .studio-keys { display: none }
+  .studio-instructions .studio-touch { display: flex }
+
+  /* Keep the fixed history row relative to the screen, clear of the object picker. */
+  .studio-bottom { inset-inline: 0; margin-inline: auto; translate: none; width: calc(100% - 24px) }
+  .studio-tools { gap: 2px; padding: 6px; backdrop-filter: none; font-size: 14px }
+  .studio-history {
+    position: fixed;
+    top: calc(var(--bar-top) + 44px + var(--bar-gap));
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    border-radius: 24px;
+    background: #ffffffcf;
+    backdrop-filter: blur(12px);
+  }
+  .studio-history i { display: none }
+  .studio-history button { color: #24232d }
+  .studio-history button:hover:not(:disabled) { background: #2020300b }
+  .studio-tools button, .studio-alert button { width: 44px; height: 44px; flex: none }
+  .studio-tools button.studio-tool-label { font-size: 14px; padding: 0 9px }
+  .studio-pick { height: 44px; min-width: 44px; padding: 0 7px; gap: 4px }
+  .studio-pick select { height: 100%; font-size: 16px }
+  .studio-pick svg { flex: none }
+}
+@media (max-width: 465px) {
+  .studio-title .lucide { display: none }
+  .studio-top .studio-done { padding: 0 12px }
+}
+@media (max-width: 360px) {
+  .studio-tools button.studio-tool-label { padding: 0 6px; font-size: 13px }
+  .studio-tools i { margin-inline: 2px }
+  .studio-top .studio-back, .studio-top .studio-done { padding-inline: 10px }
+}
+@media (max-height: 510px) {
+  .studio-photo canvas { max-height: 33dvh; max-width: min(28vw,220px) }
+  .studio-bottom { bottom: 10px }
+  .studio-instructions { display: none }
+}

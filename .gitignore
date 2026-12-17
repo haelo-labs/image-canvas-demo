@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env*
+*.local
+offline/
+/.openai/
+/.wrangler/
+/.sites/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
