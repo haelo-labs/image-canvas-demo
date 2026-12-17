@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type DragEvent, type Ref } from 'react'
 import { Box, Brush, Eye, RefreshCw, Layers, LoaderCircle, Scan, X, Undo2, Redo2, Check } from 'lucide-react'
 import { dispose, importFile, type ImportedDocument } from './document/import.ts'
 import type { ImageDocument } from './document/model.ts'
@@ -130,7 +130,12 @@ function Hint({ info, editor }: { info: ViewInfo; editor: ReturnType<typeof bind
   )
 }
 
-export default function App() {
+export type CanvasActions = {
+  showLayers: (expanded: boolean) => void
+  draftEdit: (prompt: string) => void
+}
+
+export default function App({ ref }: { ref: Ref<CanvasActions> }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const toolsRef = useRef<HTMLDivElement>(null)
@@ -201,6 +206,19 @@ export default function App() {
   const showTools = info && sessionDoc && !stage && !(mark && running)
   const historyLocked = running || busy || original || !!info?.moving
   const layer = sessionDoc?.layers.find((l) => l.id === info?.id)
+  const updateDraft = (next: Draft) => setDraft({ ...next, prompt: connection.redact(next.prompt) })
+  const canUseCanvas = showTools && !historyLocked && !spatial && !mark
+  useImperativeHandle(ref, () => ({
+    showLayers(expanded) {
+      const editor = controller.current
+      if (!canUseCanvas || !editor || info.count < 2) throw new Error('Open a layered image in the 2D editor first.')
+      if ((editor.snapshot().camera.open > 0) !== expanded) editor.toggle()
+    },
+    draftEdit(prompt) {
+      if (!canUseCanvas || !layer) throw new Error('Select a layer in the 2D editor first.')
+      updateDraft({ ...draft, prompt })
+    },
+  }))
   const open = () => {
     if (!busy) inputRef.current?.click()
   }
@@ -992,7 +1010,7 @@ export default function App() {
         <Prompt
           key={session && !session.generated ? session.generation : workspace}
           draft={draft}
-          setDraft={next => setDraft({ ...next, prompt: connection.redact(next.prompt) })}
+          setDraft={updateDraft}
           open={open}
           doc={sessionDoc}
           layer={mark ? undefined : layer}

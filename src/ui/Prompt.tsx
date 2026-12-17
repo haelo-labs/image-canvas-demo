@@ -206,8 +206,9 @@ export function Prompt(props: Props) {
       setAdding(false)
     }
   }
-  function submit() {
-    if (pending || adding) return
+  function submit(event: { isTrusted: boolean }) {
+    // Exocor can draft an edit. Only a user click or keypress can send it.
+    if (!event.isTrusted || pending || adding) return
     const text = prompt.trim() || (mark?.kind === 'isolate' ? defaultIsolation : '')
     if (!text) {
       field.current?.focus()
@@ -318,7 +319,7 @@ export function Prompt(props: Props) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.repeat && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
-              void submit()
+              submit(e)
             }
           }}
         />
